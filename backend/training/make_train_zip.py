@@ -34,17 +34,27 @@ def main() -> None:
     ap.add_argument("datasets", nargs="+", help="train split folders with control/ and target/, optionally :N to repeat")
     ap.add_argument("--size", type=int, default=768)
     ap.add_argument("--upload", action="store_true")
+    ap.add_argument("--max-pairs", type=int, default=1000, help="fal's trainers accept at most 1000 pairs; the first dataset is thinned to fit")
     args = ap.parse_args()
 
     args.zip.parent.mkdir(parents=True, exist_ok=True)
+    specs = []
+    for spec in args.datasets:
+        folder, _, rep = spec.partition(":")
+        folder = Path(folder).expanduser()
+        controls = sorted((folder / "control").glob("*.jpg"))
+        if not controls:
+            raise SystemExit(f"no control/*.jpg in {folder}")
+        specs.append([folder, int(rep or 1), controls])
+    over = sum(len(c) * r for _, r, c in specs) - args.max_pairs
+    if over > 0:  # thin the first (usually synthetic) dataset evenly
+        f, r, c = specs[0]
+        keep = max(1, len(c) - -(-over // r))
+        specs[0][2] = [c[round(i * len(c) / keep)] for i in range(keep)]
+        print(f"thinned {f} to {keep} pairs to stay within {args.max_pairs}")
     total = 0
     with zipfile.ZipFile(args.zip, "w", zipfile.ZIP_STORED) as z:
-        for k, spec in enumerate(args.datasets):
-            folder, _, rep = spec.partition(":")
-            folder, repeat = Path(folder).expanduser(), int(rep or 1)
-            controls = sorted((folder / "control").glob("*.jpg"))
-            if not controls:
-                raise SystemExit(f"no control/*.jpg in {folder}")
+        for k, (folder, repeat, controls) in enumerate(specs):
             for r in range(repeat):
                 for c in controls:
                     t, cap = folder / "target" / c.name, folder / "target" / f"{c.stem}.txt"
