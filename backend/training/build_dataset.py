@@ -85,7 +85,8 @@ def hair_coverage(cats: np.ndarray, face) -> float:
     return float((region == HAIR).mean()) if region.size else 0.0
 
 
-def process(path: Path, person: str, split: str, out: Path, size: int, variants: int) -> tuple[list[dict], str | None]:
+def process(path: Path, person: str, split: str, out: Path, size: int, variants: int,
+            severities: tuple[float, ...] = SEVERITIES) -> tuple[list[dict], str | None]:
     img = load_photo(path.read_bytes(), max_pixels=6_000_000)
     faces = detect_faces(img)
     if len(faces) != 1:
@@ -107,7 +108,7 @@ def process(path: Path, person: str, split: str, out: Path, size: int, variants:
     base = hashlib.sha256(f"{person}/{path.name}".encode()).hexdigest()[:12]
     prompt = build_prompt("hairline", 50)
     for v in range(variants):
-        severity = SEVERITIES[(int(base, 16) + v) % len(SEVERITIES)]
+        severity = severities[(int(base, 16) + v) % len(severities)]
         try:
             rec = recede(crop, face, cats, severity, seed=int(base, 16) + v)
         except Unsuitable as exc:
@@ -146,6 +147,8 @@ def main() -> None:
     ap.add_argument("--size", type=int, default=1024)
     ap.add_argument("--variants", type=int, default=2, help="receded versions per photo")
     ap.add_argument("--test-frac", type=float, default=0.1)
+    ap.add_argument("--severities", type=lambda t: tuple(float(x) for x in t.split(",")), default=SEVERITIES,
+                    help="temple recession depths as fractions of face height, e.g. 0.08,0.11,0.14,0.17")
     ap.add_argument("--limit", type=int, default=0, help="stop after this many photos (0 = all)")
     args = ap.parse_args()
 
@@ -161,7 +164,7 @@ def main() -> None:
                 break
             done += 1
             try:
-                rows, reason = process(p, person, split, args.out, args.size, args.variants)
+                rows, reason = process(p, person, split, args.out, args.size, args.variants, args.severities)
             except Exception as exc:  # one bad file shouldn't stop the run
                 rows, reason = [], f"{type(exc).__name__}: {exc}"
             manifest += rows
