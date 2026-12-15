@@ -53,20 +53,34 @@ def hairline_profile(cats: np.ndarray, face: Face) -> tuple[np.ndarray, np.ndarr
     return line, thick
 
 
-def _depth_curve(w: int, face: Face, severity: float, rng: np.random.Generator) -> np.ndarray:
+def _depth_curve(w: int, face: Face, severity: float, rng: np.random.Generator, uneven: bool = False) -> np.ndarray:
     lo, hi = face.oval_x
     cx, half = (lo + hi) / 2, max((hi - lo) / 2, 1.0)
     t = (np.arange(w) - cx) / half
     temple_at = rng.uniform(0.55, 0.75)
     centre = rng.uniform(0.2, 0.45)  # how much the middle recedes relative to the temples
-    shape = centre + (1 - centre) * np.exp(-(((np.abs(t) - temple_at) / 0.25) ** 2))
+    if not uneven:
+        shape = centre + (1 - centre) * np.exp(-(((np.abs(t) - temple_at) / 0.25) ** 2))
+    else:
+        # Real recession is lopsided: each temple has its own depth, position and width, and
+        # the front often keeps a forelock or thins in a shallow dip.
+        side = np.where(t < 0, 0, 1)
+        depth = rng.uniform(0.6, 1.4, 2)
+        at = temple_at + rng.uniform(-0.08, 0.08, 2)
+        width = rng.uniform(0.18, 0.34, 2)
+        peak = np.exp(-(((np.abs(t) - at[side]) / width[side]) ** 2)) * depth[side]
+        shape = centre + (1 - centre) * peak / max(depth.max(), 1e-6)
+        if rng.random() < 0.4:  # forelock: a tuft in the middle recedes less
+            shape *= 1 - 0.5 * np.exp(-((t - rng.uniform(-0.15, 0.15)) / 0.12) ** 2)
     # Irregular edge: low-frequency wobble so the new hairline isn't a clean curve.
     wobble = cv2.GaussianBlur(rng.normal(0, 1, (1, w)).astype(np.float32), (0, 0), sigmaX=max(3.0, 0.03 * (hi - lo)))[0]
     wobble /= max(np.abs(wobble).max(), 1e-6)
-    return (severity * face.height * shape * (1 + 0.15 * wobble)).astype(np.float32)
+    amount = 0.3 if uneven else 0.15
+    return (severity * face.height * shape * (1 + amount * wobble)).astype(np.float32)
 
 
-def recede(img: Image.Image, face: Face, cats: np.ndarray, severity: float, seed: int = 0) -> Recession:
+def recede(img: Image.Image, face: Face, cats: np.ndarray, severity: float, seed: int = 0,
+           uneven: bool = False) -> Recession:
     """Return a receded copy of `img`; raises Unsuitable when the photo can't be used."""
     rng = np.random.default_rng(seed)
     arr = np.asarray(img.convert("RGB")).astype(np.float32)
@@ -88,7 +102,7 @@ def recede(img: Image.Image, face: Face, cats: np.ndarray, severity: float, seed
     line_s = np.interp(xs, xs[valid], line[valid]).astype(np.float32)
     line_s = cv2.GaussianBlur(line_s[None, :], (0, 0), sigmaX=max(2.0, 0.02 * face.width))[0]
     thick_s = np.interp(xs, xs[valid], thick[valid]).astype(np.float32)
-    depth = np.minimum(_depth_curve(w, face, severity, rng), MAX_THICKNESS_SHARE * thick_s)
+    depth = np.minimum(_depth_curve(w, face, severity, rng, uneven), MAX_THICKNESS_SHARE * thick_s)
 
     hair = cats == HAIR
     alpha = np.zeros((h, w), dtype=np.float32)

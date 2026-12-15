@@ -1,0 +1,4 @@
+# Extra packages for backend/training (on top of the server's requirements).
+-r requirements.txt
+opencv-contrib-python>=4.9  # training code calls cv2 directly (mediapipe also pulls it in)
+fal-client>=0.5

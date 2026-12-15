@@ -31,26 +31,28 @@ ENDPOINT = "fal-ai/flux-2/klein/4b"
 PRICE_PER_MP = 0.005  # USD, from https://fal.ai/models/fal-ai/flux-2/klein/4b/llms.txt
 SIZE = {"width": 1024, "height": 1024}
 
-AGES = ["in his early twenties", "in his mid twenties", "in his late twenties", "in his early thirties",
+AGES = ["in his late forties", "in his early fifties", "in his late thirties", "in his early twenties", "in his mid twenties", "in his late twenties", "in his early thirties",
         "in his mid thirties", "in his late thirties", "in his early forties", "in his mid forties",
         "in his early fifties", "in his mid fifties"]
 ORIGINS = ["South Asian", "East Asian", "Southeast Asian", "Middle Eastern", "North African", "West African",
            "East African", "Afro-Caribbean", "Northern European", "Southern European", "Eastern European",
            "Latino", "Indigenous Latin American", "Pacific Islander", "mixed-race"]
 HAIR = [
+    "short tight curly {c} hair", "medium-length curly {c} hair", "short coily {c} hair with a defined hairline",
+    "short twists of {c} hair", "close-cropped {c} hair with a sharp lineup",
     "short straight {c} hair", "medium-length straight {c} hair combed back", "short wavy {c} hair",
     "medium-length wavy {c} hair swept back", "short curly {c} hair", "medium-length loose curly {c} hair",
     "tight curly {c} hair", "short coily {c} hair", "short textured {c} hair pushed up", "thick {c} hair with a side part",
 ]
 COLOURS = ["black", "dark brown", "brown", "light brown", "dark blond", "black with a few grey strands",
            "salt-and-pepper", "auburn"]
-LIGHT = ["soft window light", "overhead indoor lighting", "warm lamp light in the evening", "bright overcast daylight outdoors",
+LIGHT = ["harsh midday sun with strong shadows", "dim restaurant lighting", "backlit by a window", "cool blue evening light","soft window light", "overhead indoor lighting", "warm lamp light in the evening", "bright overcast daylight outdoors",
          "late-afternoon sun outdoors", "phone camera flash", "office fluorescent lighting", "shade on a sunny street"]
 SETTING = ["at home in a living room", "in a kitchen", "in an office", "in a car", "in a cafe", "on a city street",
            "in a park", "in a bedroom", "at a gym", "in a hallway"]
 FRAMING = ["a front-facing phone selfie", "a front-facing portrait photo taken by a friend",
            "a casual front-facing phone photo"]
-SKIN = ["very fair skin", "fair skin", "light olive skin", "olive skin", "light brown skin", "medium brown skin",
+SKIN = ["deep brown skin", "dark brown skin", "brown skin", "very dark skin", "very fair skin", "fair skin", "light olive skin", "olive skin", "light brown skin", "medium brown skin",
         "brown skin", "dark brown skin", "deep brown skin", "very dark skin"]
 CLOTHES = ["a plain t-shirt", "a button-up shirt", "a hoodie", "a polo shirt", "a sweater", "a denim jacket",
            "a work shirt and tie", "a sports top", "a flannel shirt", "a linen shirt"]

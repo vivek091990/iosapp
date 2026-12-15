@@ -7,6 +7,7 @@ HairStyle is a starter project with a SwiftUI iOS app and a FastAPI backend. The
 - `ios/` — SwiftUI iOS app (Xcode project).
 - `backend/` — FastAPI backend.
 - `README.md` — setup instructions.
+- `setup/` — set up a new Mac, and back up and restore the photos, training data and models that aren't in git ([setup/README.md](setup/README.md)).
 
 ## Backend (FastAPI)
 
@@ -33,7 +34,10 @@ cd backend
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
+pip install -r requirements-training.txt   # only for backend/training (adds opencv, fal-client)
 ```
+
+On a new Mac, `bash setup/new-mac.sh` does all of this (see [setup/README.md](setup/README.md)).
 
 ### Models and keys
 
